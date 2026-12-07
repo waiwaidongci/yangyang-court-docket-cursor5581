@@ -1,5 +1,5 @@
 """HTTP actions for hearing intake, public editions, and stable agenda traversal."""
-from . import criteria, docket, editions, pages, tokens
+from . import criteria, docket, editions, helpdesk, pages, tokens
 
 
 def configure(db):
@@ -109,8 +109,24 @@ def agenda_bounds(db, data):
     return pages.first_and_last(db, data)
 
 
+def recommend_helpdesk_question(db, data):
+    _strict(data, (), ("edition_id", "candidate_ids", "dimensions"))
+    return helpdesk.recommend(db, data)
+
+
+def resolve_helpdesk_answer(db, data):
+    _strict(data, ("dimension", "answer"), ("edition_id", "candidate_ids"))
+    return helpdesk.resolve(db, data)
+
+
 ACTIONS = {action.__name__: action for action in (
     record_hearing, hearing_history, check_room_conflicts, publish_edition, list_editions,
     public_notice, edition_changes, publication_backlog, agenda_page, walk_agenda, cursor_details, agenda_facets,
     agenda_by_day, court_agenda, notice_position, nearby_notices, agenda_bounds,
+    recommend_helpdesk_question, resolve_helpdesk_answer,
 )}
+
+# Help-desk replies are answered on the phone in more than one turn: a dropped
+# call must read back the exact first response, including the edition and room
+# guidance given then, even when a newer bulletin has since been published.
+REPLAY_ACTIONS = ("recommend_helpdesk_question", "resolve_helpdesk_answer")

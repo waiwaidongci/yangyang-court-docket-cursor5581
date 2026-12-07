@@ -13,3 +13,7 @@ POST 请求使用 application/json 和固定 Content-Length，最多 256 KiB。�
 
 只有明确声明可重放的动作才使用 Idempotency-Key。业务读取始终重新读取状态或权限。
 审计接口只返回动作、时间和输入摘要。
+
+咨询台的 `recommend_helpdesk_question` 与 `resolve_helpdesk_answer` 是仅有的两个
+可重放读取：相同 Idempotency-Key 与负载的断线重试返回首次答复的完整内容，期间发布的
+新版次不改变回读结果；其他读取动作即使带键也会重新读取当前状态。

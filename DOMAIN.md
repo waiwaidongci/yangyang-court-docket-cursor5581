@@ -16,6 +16,12 @@
 - `agenda_facets` 统计法院、庭室、案由及状态可用选项，计算某维度时保留其他维度过滤。`agenda_by_day` 按 UTC 日期汇总。`court_agenda` 列出达到指定数量的法院工作日安排。
 - `agenda_bounds` 返回结果总数及首尾记录。`notice_position` 返回一条公告在过滤集合中的位置。`nearby_notices` 查指定公告前后的日程。
 
+## 咨询台一问指路
+
+- `recommend_helpdesk_question` 在指定版次的候选公告（默认整版）上比较法院与庭室两个维度。每个维度给出各答案的候选公告、可直接认出的答案数 `direct_count`（候选唯一）和最坏还要核对的场数 `worst_remaining`（最大答案组减一）。排序先看直接认出数，再看最坏核对数，最后按维度名；`recommended_dimension` 即推荐的一问。
+- `resolve_helpdesk_answer` 固定在提问版次按 `dimension`（`court` 或 `room`）和 `answer` 找候选，公告以提问时的版本为准。唯一命中时按答复时的最新版次指路：换庭的在 `guidance.room` 报新庭室并置 `room_changed`，已取消的 `canceled` 为真且不给庭室；多场命中只回 `candidate_ids` 和 `remaining_to_check`，不指路。
+- 两个动作均为只读，并在 `REPLAY_ACTIONS` 中声明为可重放：带相同 `Idempotency-Key` 的断线重试回读首次答复，即使期间发布了新版次；不带键的新请求按当前最新版次重新指路。
+
 ## 边界和失败处理
 
 - UTC 时间相同的公告按编号索引，翻页会继续返回同时间的下一条。

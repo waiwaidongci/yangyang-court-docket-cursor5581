@@ -24,3 +24,16 @@
 | 18 | `notice_position` | position |
 | 19 | `notice_position` | position |
 | 20 | `publish_edition` | HTTP 422 |
+
+## 咨询台六场庭期
+
+`python3 -m service --db state/helpdesk.sqlite3 demo --scenario fixtures/helpdesk.json`
+回放咨询台场景：六场庭期分布在四家法院，其中三场同在 SOUTH；三个庭室各有两场。
+
+| 阶段 | 动作 | 预期响应字段 |
+| --- | --- | --- |
+| 提问 | `recommend_helpdesk_question` | `recommended_dimension` 为 `court`，法院维度 `direct_count` 3、`worst_remaining` 2，庭室维度 0 和 1 |
+| 答复 | `resolve_helpdesk_answer`（NORTH/EAST 等单例法院） | `resolved` 为真，`remaining_to_check` 0 |
+| 答复 | `resolve_helpdesk_answer`（SOUTH） | 候选 H-04/H-05/H-06，`remaining_to_check` 2，不指路 |
+| 发版 | 记录 H-04 换庭、H-02 取消后发布 E-2 | watermark、published_count |
+| 再答复 | 仍按 E-1 的答案找场，按 E-2 指路 | 换庭报新庭室，取消的 `guidance` 为空 |

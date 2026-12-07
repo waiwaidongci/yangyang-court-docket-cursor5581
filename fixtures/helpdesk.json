@@ -1,0 +1,174 @@
+[
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-01",
+      "court": "NORTH",
+      "room": "A",
+      "track": "claims",
+      "start_at": "2027-01-10T09:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {"revision": 1}
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-02",
+      "court": "EAST",
+      "room": "B",
+      "track": "claims",
+      "start_at": "2027-01-10T10:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {"revision": 1}
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-03",
+      "court": "WEST",
+      "room": "C",
+      "track": "claims",
+      "start_at": "2027-01-10T11:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {"revision": 1}
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-04",
+      "court": "SOUTH",
+      "room": "A",
+      "track": "claims",
+      "start_at": "2027-01-10T13:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {"revision": 1}
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-05",
+      "court": "SOUTH",
+      "room": "B",
+      "track": "claims",
+      "start_at": "2027-01-10T14:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {"revision": 1}
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-06",
+      "court": "SOUTH",
+      "room": "C",
+      "track": "claims",
+      "start_at": "2027-01-10T15:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 0
+    },
+    "expect": {"revision": 1}
+  },
+  {
+    "action": "publish_edition",
+    "data": {"edition_id": "E-1"},
+    "expect": {"watermark": 6, "published_count": 6}
+  },
+  {
+    "action": "recommend_helpdesk_question",
+    "data": {"edition_id": "E-1"},
+    "expect": {
+      "question_edition": "E-1",
+      "candidate_count": 6,
+      "recommended_dimension": "court"
+    }
+  },
+  {
+    "action": "resolve_helpdesk_answer",
+    "data": {"edition_id": "E-1", "dimension": "court", "answer": "NORTH"},
+    "expect": {
+      "question_edition": "E-1",
+      "head_edition": "E-1",
+      "resolved": true,
+      "remaining_to_check": 0,
+      "candidate_ids": ["H-01"]
+    }
+  },
+  {
+    "action": "resolve_helpdesk_answer",
+    "data": {"edition_id": "E-1", "dimension": "court", "answer": "SOUTH"},
+    "expect": {
+      "resolved": false,
+      "remaining_to_check": 2,
+      "candidate_ids": ["H-04", "H-05", "H-06"],
+      "guidance": null
+    }
+  },
+  {
+    "action": "resolve_helpdesk_answer",
+    "data": {"edition_id": "E-1", "dimension": "room", "answer": "A"},
+    "expect": {
+      "resolved": false,
+      "remaining_to_check": 1,
+      "candidate_ids": ["H-01", "H-04"],
+      "guidance": null
+    }
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-04",
+      "court": "SOUTH",
+      "room": "D",
+      "track": "claims",
+      "start_at": "2027-01-10T13:00:00Z",
+      "state": "scheduled",
+      "expected_revision": 1,
+      "reason": "Room reassignment published."
+    },
+    "expect": {"revision": 2}
+  },
+  {
+    "action": "record_hearing",
+    "data": {
+      "hearing_id": "H-02",
+      "court": "EAST",
+      "room": "B",
+      "track": "claims",
+      "start_at": "2027-01-10T10:00:00Z",
+      "state": "canceled",
+      "expected_revision": 1,
+      "reason": "Party withdrew."
+    },
+    "expect": {"revision": 2}
+  },  {
+    "action": "publish_edition",
+    "data": {"edition_id": "E-2", "parent_id": "E-1"},
+    "expect": {"watermark": 8, "published_count": 6}
+  },
+  {
+    "action": "resolve_helpdesk_answer",
+    "data": {"edition_id": "E-1", "dimension": "court", "answer": "NORTH"},
+    "expect": {
+      "question_edition": "E-1",
+      "head_edition": "E-2",
+      "resolved": true
+    }
+  },
+  {
+    "action": "resolve_helpdesk_answer",
+    "data": {"edition_id": "E-1", "dimension": "court", "answer": "EAST"},
+    "expect": {
+      "head_edition": "E-2",
+      "resolved": true
+    }
+  }
+]
